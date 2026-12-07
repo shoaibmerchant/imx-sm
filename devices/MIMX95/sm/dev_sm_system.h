@@ -132,6 +132,7 @@
 #define DEV_SM_SSF_SYSCTR_ACTIVE_MASK       (1U << 2U)  /*!< Keep SYSCTR active */
 #define DEV_SM_SSF_PMIC_STBY_INACTIVE_MASK  (1U << 3U)  /*!< No PMIC_STBY assertion */
 #define DEV_SM_SSF_OSC24M_ACTIVE_MASK       (1U << 4U)  /*!< Keep OSC24M active */
+#define DEV_SM_SSF_WAKEUPMIX_ACTIVE_MASK    (1U << 5U)  /*!< Keep WAKEUPMIX active */
 /** @} */
 
 /* Types */

@@ -626,6 +626,7 @@ int32_t DEV_SM_SystemSleep(uint32_t sleepMode)
 
             /* If WAKEUPMIX powered down during SUSPEND, force power down */
             if ((lpmSettingWakeup <= sleepMode) &&
+                ((s_sysSleepFlags & DEV_SM_SSF_WAKEUPMIX_ACTIVE_MASK) == 0U) &&
                 ((CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk) == 0x0U))
             {
                 /* Keep WAKEUPMIX powered at parked level during LP compute */
