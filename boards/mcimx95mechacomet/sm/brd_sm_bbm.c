@@ -463,7 +463,7 @@ int32_t BRD_SM_BbmRtcAlarmSet(uint32_t rtcId, bool enable, uint64_t val)
                         if (PCA2131_IntEnable(&g_pca2131Dev, true))
                         {
                             /* Enable bus expander interrupt */
-                            status = BRD_SM_BusExpMaskSet(0U, BIT8(6));
+                            status = BRD_SM_BusExpMaskSet(0U, BIT16(2));
                         }
                         else
                         {
@@ -475,12 +475,6 @@ int32_t BRD_SM_BbmRtcAlarmSet(uint32_t rtcId, bool enable, uint64_t val)
                 {
                     status = SM_ERR_INVALID_PARAMETERS;
                 }
-
-                /* Track if enabled for PCA2131 use */
-                if (status == SM_ERR_SUCCESS)
-                {
-                    g_pca2131Used = true;
-                }
             }
         }
         else
@@ -489,7 +483,7 @@ int32_t BRD_SM_BbmRtcAlarmSet(uint32_t rtcId, bool enable, uint64_t val)
             if (PCA2131_IntEnable(&g_pca2131Dev, false))
             {
                 /* Disable bus expander interrupt */
-                status = BRD_SM_BusExpMaskSet(BIT8(6), BIT8(6));
+                status = BRD_SM_BusExpMaskSet(BIT16(2), BIT16(2));
             }
             else
             {
