@@ -85,8 +85,8 @@
 #define BRD_SM_CTRL_TOUCH_INT   (DEV_SM_NUM_CTRL + 5U)  /*!< PCAL6416A-9 */
 #define BRD_SM_CTRL_PCIE_WAKE   (DEV_SM_NUM_CTRL + 6U)  /*!< PCAL6416A-10 */
 #define BRD_SM_CTRL_WWAN_WAKE   (DEV_SM_NUM_CTRL + 7U)  /*!< PCAL6416A-11 */
-#define BRD_SM_CTRL_TEST        (DEV_SM_NUM_CTRL + 8U)  /*!< Test */
-#define BRD_SM_CTRL_PCA2131     (DEV_SM_NUM_CTRL + 9U)  /*!< PCA2131 raw access */
+#define BRD_SM_CTRL_RTC_INT     (DEV_SM_NUM_CTRL + 8U)  /*!< PCAL6416A-2 */
+#define BRD_SM_CTRL_TEST        (DEV_SM_NUM_CTRL + 9U)  /*!< Test */
 #define BRD_SM_CTRL_TEST_A      (DEV_SM_NUM_CTRL + 10U) /*!< Test action */
 /** @} */
 

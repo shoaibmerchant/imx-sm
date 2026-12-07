@@ -47,6 +47,7 @@
 /* PCAL6416A input signals */
 #define PCAL6416A_INPUT_WIFI_WAKE    0U
 #define PCAL6416A_INPUT_BT_WAKE      1U
+#define PCAL6416A_INPUT_RTC_INT      2U
 #define PCAL6416A_INPUT_FINGER_INT   3U
 #define PCAL6416A_INPUT_IMU_INT      4U
 #define PCAL6416A_INPUT_GPIO1        5U
@@ -87,15 +88,6 @@ int32_t BRD_SM_ControlAttributes(uint32_t ctrlId, bool *get, bool *set,
             *extSet = false;
             *action = false;
             *notify = true;
-        }
-        else if (ctrlId == BRD_SM_CTRL_PCA2131)
-        {
-            *get = false;
-            *set = false;
-            *extGet = true;
-            *extSet = true;
-            *action = false;
-            *notify = false;
         }
         else
         {
@@ -215,10 +207,6 @@ int32_t BRD_SM_ControlExtSet(uint32_t ctrlId, uint32_t addr,
         {
             status = DEV_SM_ControlExtSet(ctrlId, addr, numVal, val);
         }
-        else if (ctrlId == BRD_SM_CTRL_PCA2131)
-        {
-            status = BRD_SM_BbmRtcWrite(addr, numVal, val);
-        }
         else
         {
             status = SM_ERR_NOT_SUPPORTED;
@@ -248,10 +236,6 @@ int32_t BRD_SM_ControlExtGet(uint32_t ctrlId, uint32_t addr,
         if (ctrlId < DEV_SM_NUM_CTRL)
         {
             status = DEV_SM_ControlExtGet(ctrlId, addr, numRtn, rtn);
-        }
-        else if (ctrlId == BRD_SM_CTRL_PCA2131)
-        {
-            status = BRD_SM_BbmRtcRead(addr, numRtn, rtn);
         }
         else
         {
@@ -401,6 +385,9 @@ static int32_t BRD_SM_ControlInputGet(uint32_t ctrlId, uint32_t *input)
             break;
         case BRD_SM_CTRL_WWAN_WAKE:
             *input = PCAL6416A_INPUT_WWAN_WAKE;
+            break;
+        case BRD_SM_CTRL_RTC_INT:
+            *input = PCAL6416A_INPUT_RTC_INT;
             break;
         default:
             status = SM_ERR_NOT_FOUND;

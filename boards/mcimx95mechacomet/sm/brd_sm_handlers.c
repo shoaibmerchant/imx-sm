@@ -51,9 +51,7 @@
 #define BOARD_PCAL6416A_DEV_ADDR    0x20U
 #define BOARD_PF5301_DEV_ADDR       0x2AU
 #define BOARD_PF5302_DEV_ADDR       0x29U
-#define BOARD_PCA2131_DEV_ADDR      0x53U
 
-#define PCAL6416A_INPUT_PCA2131_INT  2U
 #define PCAL6416A_INPUT_PF53_SOC_PG  6U
 #define PCAL6416A_INPUT_PF09_INT     7U
 #define PCAL6416A_INPUT_PF53_ARM_PG  8U
@@ -68,7 +66,6 @@ PCAL6416A_Type g_pcal6416aDev;
 PF09_Type g_pf09Dev;
 PF53_Type g_pf5301Dev;
 PF53_Type g_pf5302Dev;
-PCA2131_Type g_pca2131Dev;
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
 {
@@ -249,19 +246,6 @@ int32_t BRD_SM_SerialDevicesInit(void)
 
     if (status == SM_ERR_SUCCESS)
     {
-        /* Fill in PCA2131 RTC handle */
-        g_pca2131Dev.i2cBase = s_i2cBases[BOARD_I2C_INSTANCE];
-        g_pca2131Dev.devAddr = BOARD_PCA2131_DEV_ADDR;
-
-        /* Initialize PCA2131 RTC */
-        if (!PCA2131_Init(&g_pca2131Dev))
-        {
-            status = SM_ERR_HARDWARE_ERROR;
-        }
-    }
-
-    if (status == SM_ERR_SUCCESS)
-    {
         rgpio_pin_config_t gpioConfig =
         {
             kRGPIO_DigitalInput,
@@ -334,17 +318,6 @@ void GPIO1_0_IRQHandler(void)
         if ((val & BIT16(PCAL6416A_INPUT_PF09_INT)) == 0U)
         {
             BRD_SM_Pf09Handler();
-        }
-    }
-
-    /* Handle PCA2131 interrupt */
-    if ((status & BIT16(PCAL6416A_INPUT_PCA2131_INT)) != 0U)
-    {
-        /* Asserts low */
-        /* gcov_excl_ntbr_nextline - rising edge not seen */
-        if ((val & BIT16(PCAL6416A_INPUT_PCA2131_INT)) == 0U)
-        {
-            BRD_SM_BbmHandler();
         }
     }
 

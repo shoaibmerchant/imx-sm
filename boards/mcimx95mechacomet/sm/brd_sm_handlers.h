@@ -55,7 +55,6 @@
 #include "fsl_pcal6416a.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
-#include "fsl_pca2131.h"
 
 /* Defines */
 
@@ -83,9 +82,6 @@ extern PF53_Type g_pf5301Dev;
 
 /*! Handle to access PF5302 */
 extern PF53_Type g_pf5302Dev;
-
-/*! Handle to access PCA2131 */
-extern PCA2131_Type g_pca2131Dev;
 
 /*! Array of dynamic priority info for board IRQs */
 extern irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX];
