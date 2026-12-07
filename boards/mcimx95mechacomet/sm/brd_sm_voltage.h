@@ -191,31 +191,6 @@ int32_t BRD_SM_VoltageLevelSet(uint32_t domainId, int32_t voltageLevel);
  */
 int32_t BRD_SM_VoltageLevelGet(uint32_t domainId, int32_t *voltageLevel);
 
-/*!
- * Suspend voltage modes/levels.
- *
- * @param[in]     offArm        Turn off VDD_ARM if on
- *
- * This function saves and disabled the ARM voltage.
- */
-void BRD_SM_VoltageSuspend(bool offArm);
-
-/*!
- * Restore voltage modes/levels.
- *
- * This function writes the last set voltage levels back to the PMICs.
- */
-void BRD_SM_VoltageRestore(void);
-
-/*!
- * Get the ARM voltage mode.
- *
- * This function return the PF5302(ARM supply) mode.
- *
- * @return Returns the voltage mode.
- */
-uint32_t BRD_SM_ArmVoltModeGet(void);
-
 #endif /* BRD_SM_VOLTAGE_H */
 
 /** @} */

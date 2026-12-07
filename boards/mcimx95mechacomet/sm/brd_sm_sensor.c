@@ -62,8 +62,7 @@ int32_t BRD_SM_SensorNameGet(uint32_t sensorId, string *sensorNameAddr,
     static string const s_name[BRD_SM_NUM_SENSOR] =
     {
         "temp_pf09",
-        "temp_pf53_soc",
-        "temp_pf53_arm"
+        "temp_pf53"
     };
 
     /* Get max string width */
@@ -166,18 +165,6 @@ int32_t BRD_SM_SensorReadingGet(uint32_t sensorId, int64_t *sensorValue,
                 {
                     case BRD_SM_SENSOR_TEMP_PF09:
                         rc = PF09_TempGet(&g_pf09Dev, &temp);
-                        break;
-                    case BRD_SM_SENSOR_TEMP_PF5301:
-                        /* Check the ARM voltage mode first */
-                        if (BRD_SM_ArmVoltModeGet() == DEV_SM_VOLT_MODE_ON)
-                        {
-                            rc = PF53_TempGet(&g_pf5301Dev, &temp);
-                        }
-                        else
-                        {
-                            /* Set the status */
-                            rc = false;
-                        }
                         break;
                     default:
                         rc = PF53_TempGet(&g_pf5302Dev, &temp);
@@ -314,36 +301,19 @@ int32_t BRD_SM_SensorEnable(uint32_t sensorId, bool enable,
             }
             else
             {
-                if ((brdSensorId == (BRD_SM_SENSOR_TEMP_PF5301
-                    - DEV_SM_NUM_SENSOR)) && enable)
-                {
-                    /* ARM volt mode enabled ? */
-                    if (BRD_SM_ArmVoltModeGet() == DEV_SM_VOLT_MODE_ON)
-                    {
-                        /* Record sensor enable */
-                        sensorEnb[BRD_SM_SENSOR_TEMP_PF5301 - DEV_SM_NUM_SENSOR]
-                            = enable;
-                    }
-                    else
-                    {
-                        /* Set the status if not enabled */
-                        status = SM_ERR_POWER;
-                    }
-                }
-                else
-                {
-                    /* Record sensor enable */
-                    sensorEnb[brdSensorId] = enable;
-                }
-
                 /* Disable alarm */
                 if ((sensorId == BRD_SM_SENSOR_TEMP_PF09)
-                    && !sensorEnb[brdSensorId])
+                    && sensorEnb[brdSensorId] && !enable)
                 {
                     if (!PF09_TempAlarmSet(&g_pf09Dev, 500))
                     {
                         status = SM_ERR_HARDWARE_ERROR;
                     }
+                }
+                if (status == SM_ERR_SUCCESS)
+                {
+                    /* Record sensor enable */
+                    sensorEnb[brdSensorId] = enable;
                 }
             }
         }
@@ -378,20 +348,8 @@ int32_t BRD_SM_SensorIsEnabled(uint32_t sensorId, bool *enabled,
         {
             uint32_t brdSensorId = sensorId - DEV_SM_NUM_SENSOR;
 
-            /* Return sensor enable */
-            if (brdSensorId == (BRD_SM_SENSOR_TEMP_PF5301
-                - DEV_SM_NUM_SENSOR))
-            {
-                *enabled = (BRD_SM_ArmVoltModeGet() == DEV_SM_VOLT_MODE_ON)
-                    && sensorEnb[BRD_SM_SENSOR_TEMP_PF5301
-                        - DEV_SM_NUM_SENSOR];
-                *timestampReporting = false;
-            }
-            else
-            {
-                *enabled = sensorEnb[brdSensorId];
-                *timestampReporting = false;
-            }
+            *enabled = sensorEnb[brdSensorId];
+            *timestampReporting = false;
         }
     }
     else

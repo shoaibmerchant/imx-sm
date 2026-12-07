@@ -530,8 +530,6 @@ void BOARD_InitSerialBus(void)
 /*--------------------------------------------------------------------------*/
 void BOARD_SystemSleepPrepare(uint32_t sleepMode, uint32_t sleepFlags)
 {
-    BRD_SM_VoltageSuspend(true);
-
     /* Configure SM LPUART for wakeup */
     if (s_uartConfig.base != NULL)
     {
@@ -599,8 +597,6 @@ void BOARD_SystemSleepExit(uint32_t sleepMode, uint32_t sleepFlags)
 /*--------------------------------------------------------------------------*/
 void BOARD_SystemSleepUnprepare(uint32_t sleepMode, uint32_t sleepFlags)
 {
-    BRD_SM_VoltageRestore();
-
     /* Service SM LPUART wakeup events */
     if (s_uartConfig.base != NULL)
     {

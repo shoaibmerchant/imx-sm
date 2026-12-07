@@ -49,7 +49,6 @@
 /* I2C device addresses */
 #define BOARD_PF09_DEV_ADDR         0x08U
 #define BOARD_PCAL6416A_DEV_ADDR    0x20U
-#define BOARD_PF5301_DEV_ADDR       0x2AU
 #define BOARD_PF5302_DEV_ADDR       0x29U
 
 #define PCAL6416A_INPUT_PF53_SOC_PG  6U
@@ -64,7 +63,6 @@
 
 PCAL6416A_Type g_pcal6416aDev;
 PF09_Type g_pf09Dev;
-PF53_Type g_pf5301Dev;
 PF53_Type g_pf5302Dev;
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
@@ -208,6 +206,16 @@ int32_t BRD_SM_SerialDevicesInit(void)
             }
         }
 
+        /* Ensure GPIO3 does not power off VDD_SOC in STBY */
+        if (status == SM_ERR_SUCCESS)
+        {
+            if (!PF09_GpioCtrlSet(&g_pf09Dev, PF09_GPIO3,
+                PF53_STATE_VSTBY, true))
+            {
+                status = SM_ERR_HARDWARE_ERROR;
+            }
+        }
+
         /* Save and clear any fault flags */
         if (status == SM_ERR_SUCCESS)
         {
@@ -226,26 +234,19 @@ int32_t BRD_SM_SerialDevicesInit(void)
 
     if (status == SM_ERR_SUCCESS)
     {
-        /* Fill in PF5301 PMIC handle */
-        g_pf5301Dev.i2cBase = s_i2cBases[BOARD_I2C_INSTANCE];
-        g_pf5301Dev.devAddr = BOARD_PF5301_DEV_ADDR;
-
-        /* Initialize PF5301 PMIC */
-        if (!PF53_Init(&g_pf5301Dev))
-        {
-            status = SM_ERR_HARDWARE_ERROR;
-        }
-
-    }
-
-    if (status == SM_ERR_SUCCESS)
-    {
         /* Fill in PF5302 PMIC handle */
         g_pf5302Dev.i2cBase = s_i2cBases[BOARD_I2C_INSTANCE];
         g_pf5302Dev.devAddr = BOARD_PF5302_DEV_ADDR;
 
         /* Initialize PF5302 PMIC */
         if (!PF53_Init(&g_pf5302Dev))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+
+        /* Enable the PF5300 in suspend state */
+        if (!PF53_SwModeSet(&g_pf5302Dev, PF53_REG_SW1,
+            PF53_STATE_VSTBY, PF53_SW_MODE_PWM))
         {
             status = SM_ERR_HARDWARE_ERROR;
         }

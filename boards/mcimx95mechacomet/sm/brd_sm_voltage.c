@@ -47,10 +47,11 @@
 
 /* Local variables */
 
-static int32_t s_levelSoc = BOARD_VOLT_SOC;
-static int32_t s_levelArm = BOARD_VOLT_ARM;
-static uint32_t s_modeArm = DEV_SM_VOLT_MODE_ON;
-static uint32_t s_modeArmSave = DEV_SM_VOLT_MODE_ON;
+static uint8_t devVoltMode[DEV_SM_NUM_VOLT] =
+{
+    PF09_SW_MODE_PWM,
+    PF09_SW_MODE_PWM
+};
 
 /*--------------------------------------------------------------------------*/
 /* Return voltage name                                                      */
@@ -175,33 +176,42 @@ int32_t BRD_SM_VoltageModeSet(uint32_t domainId, uint8_t voltMode)
     uint8_t mode = ((voltMode == DEV_SM_VOLT_MODE_OFF)
         ? PF09_SW_MODE_OFF : PF09_SW_MODE_PWM);
     bool rc;
+    uint8_t devVoltEnable = DEV_SM_VOLT_MODE_OFF;
+    static uint8_t privMode = DEV_SM_VOLT_MODE_OFF;
 
     /* Set mode */
     switch (domainId)
     {
         case DEV_SM_VOLT_SOC:
+        case DEV_SM_VOLT_ARM:
             mode = ((voltMode == DEV_SM_VOLT_MODE_OFF)
                 ? PF53_SW_MODE_OFF : PF53_SW_MODE_PWM);
-            rc = PF53_SwModeSet(&g_pf5302Dev, PF53_REG_SW1, PF53_STATE_VRUN,
-                mode);
-            break;
-        case DEV_SM_VOLT_ARM:
-            rc = PF09_GpioCtrlSet(&g_pf09Dev, PF09_GPIO4, PF53_STATE_VRUN,
-                enable);
-            if (enable && rc)
-            {
-                /* Wait for PF53 power up and ramp */
-                SystemTimeDelay(1000U);
 
-                if (s_levelArm != BOARD_VOLT_ARM)
+            devVoltMode[domainId] = mode;
+
+            /*
+             * False positive: devVoltMode is a uint8_t array, and both index
+             * values are within the valid uint8_t range.
+             */
+            /* coverity[cert_int31_c_violation:FALSE] */
+            devVoltEnable = MAX(devVoltMode[DEV_SM_VOLT_SOC],
+                devVoltMode[DEV_SM_VOLT_ARM]);
+
+            if (privMode != devVoltEnable)
+            {
+                rc = PF53_SwModeSet(&g_pf5302Dev, PF53_REG_SW1,
+                    PF53_STATE_VRUN, devVoltEnable);
+
+                if (rc)
                 {
-                    /* Restore voltage as enable resets the PF53 */
-                    status = BRD_SM_VoltageLevelSet(domainId, s_levelArm);
+                    /* Store the current mode */
+                    privMode = devVoltEnable;
                 }
             }
-            if (rc)
+            else
             {
-                s_modeArm = voltMode;
+                /* Set the status */
+                rc = true;
             }
             break;
         case BRD_SM_VOLT_VDD_GPIO_3P3:
@@ -261,13 +271,12 @@ int32_t BRD_SM_VoltageModeGet(uint32_t domainId, uint8_t *voltMode)
     switch (domainId)
     {
         case DEV_SM_VOLT_SOC:
-            rc = PF53_SwModeGet(&g_pf5302Dev, PF53_REG_SW1, PF53_STATE_VRUN,
-                &mode);
-            enable = (mode != PF53_SW_MODE_OFF);
+            enable = (devVoltMode[domainId] != PF53_SW_MODE_OFF);
+            rc = true;
             break;
         case DEV_SM_VOLT_ARM:
-            rc = PF09_GpioCtrlGet(&g_pf09Dev, PF09_GPIO4, PF53_STATE_VRUN,
-                &enable);
+            enable = (devVoltMode[domainId] != PF53_SW_MODE_OFF);
+            rc = true;
             break;
         case BRD_SM_VOLT_VDD_GPIO_3P3:
             rc = PF09_SwModeGet(&g_pf09Dev, PF09_REG_SW1, PF09_STATE_VRUN,
@@ -328,33 +337,40 @@ int32_t BRD_SM_VoltageModeGet(uint32_t domainId, uint8_t *voltMode)
 int32_t BRD_SM_VoltageLevelSet(uint32_t domainId, int32_t voltageLevel)
 {
     int32_t status = SM_ERR_SUCCESS;
+    static uint32_t devVoltLevel[DEV_SM_NUM_VOLT] =
+    {
+        BOARD_VOLT_SOC,
+        BOARD_VOLT_ARM
+    };
 
     /* Check voltageLevel is positive */
     if (CHECK_I32_POSITIVE(voltageLevel))
     {
         bool rc;
         uint32_t level = (uint32_t) voltageLevel;
+        static uint32_t privLevel;
 
         /* Set level */
         switch (domainId)
         {
             case DEV_SM_VOLT_SOC:
-                rc = PF53_VoltageSet(&g_pf5302Dev, PF53_REG_SW1, PF53_STATE_VRUN,
-                    level);
-
-                if (rc)
-                {
-                    /* Save level to restore */
-                    s_levelSoc = (int32_t) level;
-                }
-                break;
             case DEV_SM_VOLT_ARM:
-                (void) PF53_VoltageSet(&g_pf5301Dev, PF53_REG_SW1, PF53_STATE_VRUN,
-                    level);
+                devVoltLevel[domainId] = level;
+                level = MAX(devVoltLevel[DEV_SM_VOLT_SOC],
+                    devVoltLevel[DEV_SM_VOLT_ARM]);
+                if (privLevel != level)
+                {
+                    rc = PF53_VoltageSet(&g_pf5302Dev, PF53_REG_SW1,
+                        PF53_STATE_VRUN, level);
 
-                /* Save level to restore */
-                s_levelArm = (int32_t) level;
-                rc = true;
+                    /* Keep record of current voltage level */
+                    privLevel = level;
+                }
+                else
+                {
+                    /* Update the status */
+                    rc = true;
+                }
                 break;
             case BRD_SM_VOLT_VDD_GPIO_3P3:
                 rc = PF09_VoltageSet(&g_pf09Dev, PF09_REG_SW1, PF09_STATE_VRUN,
@@ -422,36 +438,8 @@ int32_t BRD_SM_VoltageLevelGet(uint32_t domainId, int32_t *voltageLevel)
                 &level);
             break;
         case DEV_SM_VOLT_ARM:
-            rc = PF53_VoltageGet(&g_pf5301Dev, PF53_REG_SW1, PF53_STATE_VRUN,
+            rc = PF53_VoltageGet(&g_pf5302Dev, PF53_REG_SW1, PF53_STATE_VRUN,
                 &level);
-
-            if (rc)
-            {
-                /* Set status if level is not within int32_t range */
-                status = SM_ERR_INVALID_PARAMETERS;
-
-                /* Check level is within int32_t range */
-                if (CHECK_U32_FIT_I32(level))
-                {
-                    /* Save level to restore */
-                    s_levelArm = (int32_t) level;
-                    status = SM_ERR_SUCCESS;
-                }
-            }
-            else
-            {
-                /* Set status if level is not within int32_t range */
-                status = SM_ERR_INVALID_PARAMETERS;
-
-                /* Check s_levelArm has positive value */
-                if (CHECK_I32_POSITIVE(s_levelArm))
-                {
-                    /* Return saved level */
-                    level = (uint32_t) s_levelArm;
-                    rc = true;
-                    status = SM_ERR_SUCCESS;
-                }
-            }
             break;
         case BRD_SM_VOLT_VDD_GPIO_3P3:
             rc = PF09_VoltageGet(&g_pf09Dev, PF09_REG_SW1, PF09_STATE_VRUN,
@@ -508,61 +496,3 @@ int32_t BRD_SM_VoltageLevelGet(uint32_t domainId, int32_t *voltageLevel)
     /* Return status */
     return status;
 }
-
-/*--------------------------------------------------------------------------*/
-/* Suspend SoC voltages                                                     */
-/*--------------------------------------------------------------------------*/
-void BRD_SM_VoltageSuspend(bool offArm)
-{
-    /* Turn off VDD_ARM */
-    if (offArm && (s_modeArm != DEV_SM_VOLT_MODE_OFF))
-    {
-        /* Save VDD_ARM mode */
-        s_modeArmSave = s_modeArm;
-
-        (void) BRD_SM_VoltageModeSet(DEV_SM_VOLT_ARM, DEV_SM_VOLT_MODE_OFF);
-    }
-}
-
-/*--------------------------------------------------------------------------*/
-/* Restore SoC voltages                                                     */
-/*--------------------------------------------------------------------------*/
-void BRD_SM_VoltageRestore(void)
-{
-    /* Restore VDD_SOC level */
-    if (s_levelSoc != BOARD_VOLT_SOC)
-    {
-        /* Restore voltage as enable resets the PF53 */
-        (void) BRD_SM_VoltageLevelSet(DEV_SM_VOLT_SOC, s_levelSoc);
-    }
-
-    /* Restore VDD_ARM mode */
-    if (s_modeArm != s_modeArmSave)
-    {
-        if (PF09_GpioCtrlSet(&g_pf09Dev, PF09_GPIO4, PF53_STATE_VRUN,
-            true))
-        {
-            /* Wait for PF53 power up and ramp */
-            SystemTimeDelay(1000U);
-
-            s_modeArm = DEV_SM_VOLT_MODE_ON;
-        }
-    }
-
-    /* Restore VDD_ARM level */
-    if (s_levelArm != BOARD_VOLT_ARM)
-    {
-        /* Restore voltage as enable resets the PF53 */
-        (void) BRD_SM_VoltageLevelSet(DEV_SM_VOLT_ARM, s_levelArm);
-    }
-}
-
-/*--------------------------------------------------------------------------*/
-/* Return the ARM volt mode                                                 */
-/*--------------------------------------------------------------------------*/
-uint32_t BRD_SM_ArmVoltModeGet(void)
-{
-    /* Return status */
-    return s_modeArm;
-}
-

@@ -522,13 +522,6 @@ int32_t BRD_SM_PmicInfoGet(uint32_t idx, uint8_t *devAddr, uint8_t **info,
             }
             break;
         case 1U:
-            *devAddr = g_pf5301Dev.devAddr;
-            if (!PF53_PmicInfoGet(&g_pf5301Dev, info, len))
-            {
-                status = SM_ERR_HARDWARE_ERROR;
-            }
-            break;
-        case 2U:
             *devAddr = g_pf5302Dev.devAddr;
             if (!PF53_PmicInfoGet(&g_pf5302Dev, info, len))
             {
@@ -556,14 +549,6 @@ int32_t BRD_SM_PmicWrite(uint8_t devAddr, uint8_t regAddr, uint8_t val,
     if (devAddr == g_pf09Dev.devAddr)
     {
         if (!PF09_PmicWrite(&g_pf09Dev, regAddr, val, mask))
-        {
-            status = SM_ERR_HARDWARE_ERROR;
-        }
-    }
-    /* Call PF5301 driver write data */
-    else if (devAddr == g_pf5301Dev.devAddr)
-    {
-        if (!PF53_PmicWrite(&g_pf5301Dev, regAddr, val, mask))
         {
             status = SM_ERR_HARDWARE_ERROR;
         }
@@ -597,14 +582,6 @@ int32_t BRD_SM_PmicRead(uint8_t devAddr, uint8_t regAddr, uint8_t *val)
     if (devAddr == g_pf09Dev.devAddr)
     {
         if (!PF09_PmicRead(&g_pf09Dev, regAddr, val))
-        {
-            status = SM_ERR_HARDWARE_ERROR;
-        }
-    }
-    /* Call PF5301 driver read data */
-    else if (devAddr == g_pf5301Dev.devAddr)
-    {
-        if (!PF53_PmicRead(&g_pf5301Dev, regAddr, val))
         {
             status = SM_ERR_HARDWARE_ERROR;
         }

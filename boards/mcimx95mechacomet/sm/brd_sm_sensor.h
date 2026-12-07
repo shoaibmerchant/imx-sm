@@ -67,7 +67,7 @@
 /** @} */
 
 /*! Number of board sensors */
-#define BRD_SM_NUM_SENSOR  3UL
+#define BRD_SM_NUM_SENSOR  2UL
 
 /*! Total number of sensors */
 #define SM_NUM_SENSOR  (DEV_SM_NUM_SENSOR + BRD_SM_NUM_SENSOR)
@@ -78,7 +78,6 @@
 /** @{ */
 #define BRD_SM_SENSOR_TEMP_PF09    (DEV_SM_NUM_SENSOR + 0U)  /*!< PF09 temp sensor */
 #define BRD_SM_SENSOR_TEMP_PF5302  (DEV_SM_NUM_SENSOR + 1U)  /*!< PF5302 temp sensor */
-#define BRD_SM_SENSOR_TEMP_PF5301  (DEV_SM_NUM_SENSOR + 2U)  /*!< PF5301 temp sensor */
 /** @} */
 
 /* Types */
