@@ -45,15 +45,20 @@
 /* Local defines */
 
 /* PCAL6416A input signals */
-#define PCAL6416A_INPUT_WIFI_WAKE    0U
-#define PCAL6416A_INPUT_BT_WAKE      1U
-#define PCAL6416A_INPUT_RTC_INT      2U
-#define PCAL6416A_INPUT_FINGER_INT   3U
-#define PCAL6416A_INPUT_IMU_INT      4U
-#define PCAL6416A_INPUT_GPIO1        5U
-#define PCAL6416A_INPUT_TOUCH_INT    9U
-#define PCAL6416A_INPUT_PCIE_WAKE    10U
-#define PCAL6416A_INPUT_WWAN_WAKE    11U
+#define PCAL6416A_INPUT_WIFI_WAKE        0U
+#define PCAL6416A_INPUT_BT_WAKE          1U
+#define PCAL6416A_INPUT_RTC_INT          2U
+#define PCAL6416A_INPUT_IMU_INT          4U
+#define PCAL6416A_INPUT_GPIO1            5U
+#define PCAL6416A_INPUT_PD_INT           9U
+#define PCAL6416A_INPUT_PCIE_WAKE        10U
+#define PCAL6416A_INPUT_WWAN_WAKE        11U
+#define PCAL6416A_INPUT_FG_INT           12U
+#define PCAL6416A_INPUT_IO_LOAD_SW_FLT   13U
+#define PCAL6416A_INPUT_HW_REV           14U
+
+/* PCAL6416A output signals */
+#define PCAL6416A_OUTPUT_IO_LOAD_SW_EN   3U
 
 /* Local types */
 
@@ -79,6 +84,24 @@ int32_t BRD_SM_ControlAttributes(uint32_t ctrlId, bool *get, bool *set,
         {
             status = DEV_SM_ControlAttributes(ctrlId, get, set, extGet,
                 extSet, action, notify);
+        }
+        else if (ctrlId == BRD_SM_CTRL_IO_LOAD_SW_EN)
+        {
+            *get = true;
+            *set = true;
+            *extGet = false;
+            *extSet = false;
+            *action = false;
+            *notify = false;
+        }
+        else if (ctrlId == BRD_SM_CTRL_HW_REV)
+        {
+            *get = true;
+            *set = false;
+            *extGet = false;
+            *extSet = false;
+            *action = false;
+            *notify = false;
         }
         else if (ctrlId < BRD_SM_CTRL_TEST)
         {
@@ -124,6 +147,20 @@ int32_t BRD_SM_ControlSet(uint32_t ctrlId, uint32_t numVal,
         {
             status = DEV_SM_ControlSet(ctrlId, numVal, val);
         }
+        else if (ctrlId == BRD_SM_CTRL_IO_LOAD_SW_EN)
+        {
+            if ((numVal == 1U) && (val[0] <= 1U))
+            {
+                /* Drive expander output */
+                status = BRD_SM_BusExpOutputSet((uint16_t) (val[0]
+                    << PCAL6416A_OUTPUT_IO_LOAD_SW_EN),
+                    BIT16(PCAL6416A_OUTPUT_IO_LOAD_SW_EN));
+            }
+            else
+            {
+                status = SM_ERR_INVALID_PARAMETERS;
+            }
+        }
         else
         {
             status = SM_ERR_NOT_SUPPORTED;
@@ -158,10 +195,23 @@ int32_t BRD_SM_ControlGet(uint32_t ctrlId, uint32_t *numRtn, uint32_t *rtn)
         }
         else if (ctrlId < BRD_SM_CTRL_TEST)
         {
-            uint32_t input;
+            uint32_t input = PCAL6416A_OUTPUT_IO_LOAD_SW_EN;
+            uint32_t mask = 0x1UL;
             uint16_t data;
 
-            status = BRD_SM_ControlInputGet(ctrlId, &input);
+            if (ctrlId == BRD_SM_CTRL_HW_REV)
+            {
+                input = PCAL6416A_INPUT_HW_REV;
+                mask = 0x3UL;
+            }
+            else if (ctrlId != BRD_SM_CTRL_IO_LOAD_SW_EN)
+            {
+                status = BRD_SM_ControlInputGet(ctrlId, &input);
+            }
+            else
+            {
+                ; /* Intentional empty else */
+            }
 
             /* Read expander data input */
             if (status == SM_ERR_SUCCESS)
@@ -169,7 +219,7 @@ int32_t BRD_SM_ControlGet(uint32_t ctrlId, uint32_t *numRtn, uint32_t *rtn)
                 if (PCAL6416A_InputGet(&g_pcal6416aDev, &data))
                 {
                     *numRtn = 1U;
-                    rtn[0] = (((uint32_t) data) >> input) & 0x1UL;
+                    rtn[0] = (((uint32_t) data) >> input) & mask;
                 }
                 else
                 {
@@ -368,17 +418,14 @@ static int32_t BRD_SM_ControlInputGet(uint32_t ctrlId, uint32_t *input)
         case BRD_SM_CTRL_BT_WAKE:
             *input = PCAL6416A_INPUT_BT_WAKE;
             break;
-        case BRD_SM_CTRL_FINGER_INT:
-            *input = PCAL6416A_INPUT_FINGER_INT;
-            break;
         case BRD_SM_CTRL_IMU_INT:
             *input = PCAL6416A_INPUT_IMU_INT;
             break;
         case BRD_SM_CTRL_GPIO1:
             *input = PCAL6416A_INPUT_GPIO1;
             break;
-        case BRD_SM_CTRL_TOUCH_INT:
-            *input = PCAL6416A_INPUT_TOUCH_INT;
+        case BRD_SM_CTRL_PD_INT:
+            *input = PCAL6416A_INPUT_PD_INT;
             break;
         case BRD_SM_CTRL_PCIE_WAKE:
             *input = PCAL6416A_INPUT_PCIE_WAKE;
@@ -388,6 +435,12 @@ static int32_t BRD_SM_ControlInputGet(uint32_t ctrlId, uint32_t *input)
             break;
         case BRD_SM_CTRL_RTC_INT:
             *input = PCAL6416A_INPUT_RTC_INT;
+            break;
+        case BRD_SM_CTRL_FG_INT:
+            *input = PCAL6416A_INPUT_FG_INT;
+            break;
+        case BRD_SM_CTRL_IO_LOAD_SW_FLT:
+            *input = PCAL6416A_INPUT_IO_LOAD_SW_FLT;
             break;
         default:
             status = SM_ERR_NOT_FOUND;

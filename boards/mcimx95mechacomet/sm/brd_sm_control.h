@@ -68,7 +68,7 @@
 /** @} */
 
 /*! Number of board controls */
-#define BRD_SM_NUM_CTRL  11UL
+#define BRD_SM_NUM_CTRL  14UL
 
 /*! Total number of controls */
 #define SM_NUM_CTRL  (DEV_SM_NUM_CTRL + BRD_SM_NUM_CTRL)
@@ -77,17 +77,20 @@
  * @name BRD_SM control domain indexes
  */
 /** @{ */
-#define BRD_SM_CTRL_WIFI_WAKE   (DEV_SM_NUM_CTRL + 0U)  /*!< PCAL6416A-0 */
-#define BRD_SM_CTRL_BT_WAKE     (DEV_SM_NUM_CTRL + 1U)  /*!< PCAL6416A-1 */
-#define BRD_SM_CTRL_FINGER_INT  (DEV_SM_NUM_CTRL + 2U)  /*!< PCAL6416A-3 */
-#define BRD_SM_CTRL_IMU_INT     (DEV_SM_NUM_CTRL + 3U)  /*!< PCAL6416A-4 */
-#define BRD_SM_CTRL_GPIO1       (DEV_SM_NUM_CTRL + 4U)  /*!< PCAL6416A-5 */
-#define BRD_SM_CTRL_TOUCH_INT   (DEV_SM_NUM_CTRL + 5U)  /*!< PCAL6416A-9 */
-#define BRD_SM_CTRL_PCIE_WAKE   (DEV_SM_NUM_CTRL + 6U)  /*!< PCAL6416A-10 */
-#define BRD_SM_CTRL_WWAN_WAKE   (DEV_SM_NUM_CTRL + 7U)  /*!< PCAL6416A-11 */
-#define BRD_SM_CTRL_RTC_INT     (DEV_SM_NUM_CTRL + 8U)  /*!< PCAL6416A-2 */
-#define BRD_SM_CTRL_TEST        (DEV_SM_NUM_CTRL + 9U)  /*!< Test */
-#define BRD_SM_CTRL_TEST_A      (DEV_SM_NUM_CTRL + 10U) /*!< Test action */
+#define BRD_SM_CTRL_WIFI_WAKE      (DEV_SM_NUM_CTRL + 0U)   /*!< PCAL6416A-0 */
+#define BRD_SM_CTRL_BT_WAKE        (DEV_SM_NUM_CTRL + 1U)   /*!< PCAL6416A-1 */
+#define BRD_SM_CTRL_IO_LOAD_SW_EN  (DEV_SM_NUM_CTRL + 2U)   /*!< PCAL6416A-3 */
+#define BRD_SM_CTRL_IMU_INT        (DEV_SM_NUM_CTRL + 3U)   /*!< PCAL6416A-4 */
+#define BRD_SM_CTRL_GPIO1          (DEV_SM_NUM_CTRL + 4U)   /*!< PCAL6416A-5 */
+#define BRD_SM_CTRL_PD_INT         (DEV_SM_NUM_CTRL + 5U)   /*!< PCAL6416A-9 */
+#define BRD_SM_CTRL_PCIE_WAKE      (DEV_SM_NUM_CTRL + 6U)   /*!< PCAL6416A-10 */
+#define BRD_SM_CTRL_WWAN_WAKE      (DEV_SM_NUM_CTRL + 7U)   /*!< PCAL6416A-11 */
+#define BRD_SM_CTRL_RTC_INT        (DEV_SM_NUM_CTRL + 8U)   /*!< PCAL6416A-2 */
+#define BRD_SM_CTRL_FG_INT         (DEV_SM_NUM_CTRL + 9U)   /*!< PCAL6416A-12 */
+#define BRD_SM_CTRL_IO_LOAD_SW_FLT (DEV_SM_NUM_CTRL + 10U)  /*!< PCAL6416A-13 */
+#define BRD_SM_CTRL_HW_REV         (DEV_SM_NUM_CTRL + 11U)  /*!< PCAL6416A-14/15 */
+#define BRD_SM_CTRL_TEST           (DEV_SM_NUM_CTRL + 12U)  /*!< Test */
+#define BRD_SM_CTRL_TEST_A         (DEV_SM_NUM_CTRL + 13U)  /*!< Test action */
 /** @} */
 
 /* Types */

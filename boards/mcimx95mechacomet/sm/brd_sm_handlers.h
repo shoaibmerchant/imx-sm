@@ -61,6 +61,12 @@
 /*! Initial PCAL6416A interrupt mask */
 #define PCAL6416A_INITIAL_MASK  0xFF7FU
 
+/*! Initial PCAL6416A outputs (IO_CONN_LOAD_SW_EN driven low) */
+#define PCAL6416A_INITIAL_OUT   0xFFF7U
+
+/*! Initial PCAL6416A direction (IO_CONN_LOAD_SW_EN output) */
+#define PCAL6416A_INITIAL_DIR   0xFFF7U
+
 /*! Number of board IRQs participating dynamic prioritization */
 #define BOARD_NUM_IRQ_PRIO_IDX                 1U
 
@@ -110,6 +116,16 @@ int32_t BRD_SM_SerialDevicesInit(void);
  * @return Returns the status (::SM_ERR_SUCCESS = success).
  */
 int32_t BRD_SM_BusExpMaskSet(uint16_t val, uint16_t mask);
+
+/*!
+ * Set bus expander outputs.
+ *
+ * @param[in]     val      Value to write
+ * @param[in]     mask     Mask of bits to modify
+ *
+ * @return Returns the status (::SM_ERR_SUCCESS = success).
+ */
+int32_t BRD_SM_BusExpOutputSet(uint16_t val, uint16_t mask);
 
 /*!
  * GPIO 1 interrupt 0 handler.

@@ -99,8 +99,15 @@ int32_t BRD_SM_SerialDevicesInit(void)
 
     /* Init the bus expander */
     PCAL6416A_GetDefaultConfig(&pcal6416Config);
+    pcal6416Config.direction = PCAL6416A_INITIAL_DIR;
     pcal6416Config.inputLatch = 0xFFFFU;
-    if (!PCAL6416A_Init(&g_pcal6416aDev, &pcal6416Config))
+
+    /* Set output levels before enabling the outputs */
+    if (!PCAL6416A_OutputSet(&g_pcal6416aDev, PCAL6416A_INITIAL_OUT))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+    else if (!PCAL6416A_Init(&g_pcal6416aDev, &pcal6416Config))
     {
         status = SM_ERR_HARDWARE_ERROR;
     }
@@ -279,6 +286,34 @@ int32_t BRD_SM_BusExpMaskSet(uint16_t val, uint16_t mask)
         if (PCAL6416A_IntMaskSet(&g_pcal6416aDev, newMask))
         {
             cachedMask = newMask;
+        }
+        else
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    /* Return status */
+    return status;
+}
+
+/*--------------------------------------------------------------------------*/
+/* Set bus expander outputs                                                 */
+/*--------------------------------------------------------------------------*/
+int32_t BRD_SM_BusExpOutputSet(uint16_t val, uint16_t mask)
+{
+    int32_t status = SM_ERR_SUCCESS;
+    static uint16_t cachedOut = PCAL6416A_INITIAL_OUT;
+    uint16_t newOut = (cachedOut & ~mask);
+
+    newOut |= val;
+
+    /* Output changed? */
+    if (cachedOut != newOut)
+    {
+        if (PCAL6416A_OutputSet(&g_pcal6416aDev, newOut))
+        {
+            cachedOut = newOut;
         }
         else
         {
