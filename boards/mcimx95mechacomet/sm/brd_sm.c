@@ -174,6 +174,13 @@ int32_t BRD_SM_Init(int argc, const char * const argv[], uint32_t *mSel)
 
     if (status == SM_ERR_SUCCESS)
     {
+        /* Keep WAKEUPMIX powered during system suspend */
+        status = LMM_SystemSleepModeSet(0U, 0U,
+            DEV_SM_SSF_WAKEUPMIX_ACTIVE_MASK);
+    }
+
+    if (status == SM_ERR_SUCCESS)
+    {
         /* Disallow ANA TMPSNS to generate internal warm reset */
         SRC_GEN->SRMASK |= BIT32(RST_REASON_TEMPSENSE);
 
